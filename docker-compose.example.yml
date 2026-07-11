@@ -1,0 +1,220 @@
+services:
+  web:
+    image: gitlab.argostranslations.com:5050/argos-applications/contractors/aurix/mosaiq-lqa:test
+    command: ["/app/entrypoint.sh"]
+    environment:
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: "/app"
+
+      # Django Configuration
+      SECRET_KEY: "your-secret-key-here"
+      DEBUG: "True"
+      ALLOWED_HOSTS: "localhost,127.0.0.1,0.0.0.0"
+
+      # Database Configuration
+      DB_NAME: "mydatabase"
+      DB_USER: "postgres"
+      DB_PASSWORD: "your-password-here"
+      DB_HOST: "db"              # 👈 use service name instead of 127.0.0.1
+      DB_PORT: "5432"
+
+      # Test Database
+      TEST_DB_NAME: "test_mydatabase"
+
+      # Database Performance Settings
+      DATABASE_CONNECTION_POOLING: "True"
+      DB_CONN_MAX_AGE: "600"
+      DB_MAX_CONNECTIONS: "20"
+      DB_CONNECT_TIMEOUT: "10"
+
+      # Django Database Options
+      ATOMIC_REQUESTS: "False"
+      AUTOCOMMIT: "True"
+
+      # Redis Configuration
+      REDIS_HOST: "redis"        # 👈 use service name instead of 127.0.0.1
+      REDIS_PORT: "6379"
+      REDIS_DB: "0"
+      REDIS_PASSWORD: ""
+      REDIS_URL: "redis://redis:6379/0"
+
+      # Redis Connection Settings
+      REDIS_MAX_CONNECTIONS: "20"
+      REDIS_SOCKET_TIMEOUT: "5"
+      REDIS_CONNECT_TIMEOUT: "5"
+      REDIS_SESSION_MAX_CONNECTIONS: "10"
+
+      # Cache Configuration
+      CACHE_TIMEOUT: "300"
+      SESSION_CACHE_TIMEOUT: "86400"
+      CACHE_KEY_PREFIX: "webapp"
+
+      # Cache Timeouts
+      CACHE_SHORT_TIMEOUT: "60"
+      CACHE_MEDIUM_TIMEOUT: "300"
+      CACHE_LONG_TIMEOUT: "3600"
+      CACHE_VERY_LONG_TIMEOUT: "86400"
+
+      # Session Configuration
+      SESSION_COOKIE_AGE: "86400"
+      SESSION_COOKIE_SECURE: "False"
+      SESSION_SAVE_EVERY_REQUEST: "False"
+
+      # Health Check Configuration
+      HEALTH_CHECK_DISK_USAGE_MAX: "90"
+      HEALTH_CHECK_MEMORY_MIN: "100"
+      HEALTH_CHECK_DB_TIMEOUT: "5"
+      HEALTH_CHECK_CACHE_TIMEOUT: "3"
+
+      # Celery Configuration
+      CELERY_BROKER_URL: "redis://redis:6379/0"
+
+      # JWT Configuration
+      ACCESS_TOKEN_LIFETIME: "24000"
+      REFRESH_TOKEN_LIFETIME: "24000"
+      SLIDING_TOKEN_LIFETIME: "24000"
+      ROTATE_REFRESH_TOKENS: "True"
+      BLACKLIST_AFTER_ROTATION: "True"
+      FRONTEND_URL: "http://localhost:3002"
+
+    volumes:
+      - .:/app
+      - static_volume:/app/static
+      - media_volume:/app/media
+      - ./ext_volume/ai_providers:/app/apps/ai_providers/migrations
+      - ./ext_volume/auth:/app/apps/auth/migrations
+      - ./ext_volume/authentication:/app/apps/authentication/migrations
+      - ./ext_volume/clients:/app/apps/clients/migrations
+      - ./ext_volume/common:/app/apps/common/migrations
+      - ./ext_volume/documents:/app/apps/documents/migrations
+      - ./ext_volume/jobs:/app/apps/jobs/migrations
+      - ./ext_volume/languages:/app/apps/languages/migrations
+      - ./ext_volume/lqa:/app/apps/lqa/migrations
+      - ./ext_volume/projects:/app/apps/projects/migrations
+      - ./ext_volume/style_guide:/app/apps/style_guide/migrations
+      - ./ext_volume/term_base:/app/apps/term_base/migrations
+      - ./ext_volume/users:/app/apps/users/migrations
+      - ./ext_volume/vendors:/app/apps/vendors/migrations
+    ports:
+      - "8010:8010"
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_DB: "mydatabase"
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "your-password-here"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  celery:
+    image: gitlab.argostranslations.com:5050/argos-applications/contractors/aurix/mosaiq-lqa:test
+    container_name: django_celery
+    command: ["celery", "-A", "webapp", "worker", "--loglevel=info"]
+    environment:
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: "/app"
+      SECRET_KEY: "your-secret-key-here"
+      DEBUG: "True"
+      ALLOWED_HOSTS: "localhost,127.0.0.1,0.0.0.0"
+      DB_NAME: "mydatabase"
+      DB_USER: "postgres"
+      DB_PASSWORD: "your-password-here"
+      DB_HOST: "db"
+      DB_PORT: "5432"
+
+      # Test Database
+      TEST_DB_NAME: "test_mydatabase"
+
+      # Database Performance Settings
+      DATABASE_CONNECTION_POOLING: "True"
+      DB_CONN_MAX_AGE: "600"
+      DB_MAX_CONNECTIONS: "20"
+      DB_CONNECT_TIMEOUT: "10"
+
+      # Django Database Options
+      ATOMIC_REQUESTS: "False"
+      AUTOCOMMIT: "True"
+
+      # Redis Configuration
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+      REDIS_DB: "0"
+      REDIS_PASSWORD: ""
+      REDIS_URL: "redis://redis:6379/0"
+
+      # Redis Connection Settings
+      REDIS_MAX_CONNECTIONS: "20"
+      REDIS_SOCKET_TIMEOUT: "5"
+      REDIS_CONNECT_TIMEOUT: "5"
+      REDIS_SESSION_MAX_CONNECTIONS: "10"
+
+      # Cache Configuration
+      CACHE_TIMEOUT: "300"
+      SESSION_CACHE_TIMEOUT: "86400"
+      CACHE_KEY_PREFIX: "webapp"
+
+      # Cache Timeouts
+      CACHE_SHORT_TIMEOUT: "60"
+      CACHE_MEDIUM_TIMEOUT: "300"
+      CACHE_LONG_TIMEOUT: "3600"
+      CACHE_VERY_LONG_TIMEOUT: "86400"
+
+      # Session Configuration
+      SESSION_COOKIE_AGE: "86400"
+      SESSION_COOKIE_SECURE: "False"
+      SESSION_SAVE_EVERY_REQUEST: "False"
+
+      # Health Check Configuration
+      HEALTH_CHECK_DISK_USAGE_MAX: "90"
+      HEALTH_CHECK_MEMORY_MIN: "100"
+      HEALTH_CHECK_DB_TIMEOUT: "5"
+      HEALTH_CHECK_CACHE_TIMEOUT: "3"
+
+      # Celery Configuration
+      CELERY_BROKER_URL: "redis://redis:6379/0"
+
+      # JWT Configuration
+      ACCESS_TOKEN_LIFETIME: "24000"
+      REFRESH_TOKEN_LIFETIME: "24000"
+      SLIDING_TOKEN_LIFETIME: "24000"
+      ROTATE_REFRESH_TOKENS: "True"
+      BLACKLIST_AFTER_ROTATION: "True"
+      FRONTEND_URL: "http://localhost:3002"
+    volumes:
+      - .:/app
+      - static_volume:/app/static
+      - media_volume:/app/media
+      - ./ext_volume/ai_providers:/app/apps/ai_providers/migrations
+      - ./ext_volume/auth:/app/apps/auth/migrations
+      - ./ext_volume/authentication:/app/apps/authentication/migrations
+      - ./ext_volume/clients:/app/apps/clients/migrations
+      - ./ext_volume/common:/app/apps/common/migrations
+      - ./ext_volume/documents:/app/apps/documents/migrations
+      - ./ext_volume/jobs:/app/apps/jobs/migrations
+      - ./ext_volume/languages:/app/apps/languages/migrations
+      - ./ext_volume/lqa:/app/apps/lqa/migrations
+      - ./ext_volume/projects:/app/apps/projects/migrations
+      - ./ext_volume/style_guide:/app/apps/style_guide/migrations
+      - ./ext_volume/term_base:/app/apps/term_base/migrations
+      - ./ext_volume/users:/app/apps/users/migrations
+      - ./ext_volume/vendors:/app/apps/vendors/migrations
+    depends_on:
+      - redis
+      - db
+
+  redis:
+    image: redis:7
+    restart: always
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  static_volume:
+  media_volume:
+  redis_data:

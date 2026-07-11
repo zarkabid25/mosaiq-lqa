@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" target-language="fr" datatype="plaintext" original="en_fr_50_segments.txt">
+    <body>
+      <trans-unit id="1">
+        <source>Hello world</source>
+        <target>Bonjour le monde</target>
+      </trans-unit>
+      <trans-unit id="2">
+        <source>Good morning</source>
+        <target>Bonjour</target>
+      </trans-unit>
+      <trans-unit id="3">
+        <source>Good evening</source>
+        <target>Bonsoir</target>
+      </trans-unit>
+      <trans-unit id="4">
+        <source>Thank you</source>
+        <target>Merci</target>
+      </trans-unit>
+      <trans-unit id="5">
+        <source>Please</source>
+        <target>S'il vous plaît</target>
+      </trans-unit>
+      <trans-unit id="6">
+        <source>Yes</source>
+        <target>Oui</target>
+      </trans-unit>
+      <trans-unit id="7">
+        <source>No</source>
+        <target>Non</target>
+      </trans-unit>
+      <trans-unit id="8">
+        <source>Excuse me</source>
+        <target>Excusez-moi</target>
+      </trans-unit>
+      <trans-unit id="9">
+        <source>How are you?</source>
+        <target>Comment allez-vous ?</target>
+      </trans-unit>
+      <trans-unit id="10">
+        <source>I am fine</source>
+        <target>Je vais bien</target>
+      </trans-unit>
+      <trans-unit id="11">
+        <source>What is your name?</source>
+        <target>Comment vous appelez-vous ?</target>
+      </trans-unit>
+      <trans-unit id="12">
+        <source>My name is John</source>
+        <target>Je m'appelle John</target>
+      </trans-unit>
+      <trans-unit id="13">
+        <source>Nice to meet you</source>
+        <target>Enchanté de faire votre connaissance</target>
+      </trans-unit>
+      <trans-unit id="14">
+        <source>See you later</source>
+        <target>À plus tard</target>
+      </trans-unit>
+      <trans-unit id="15">
+        <source>See you tomorrow</source>
+        <target>À demain</target>
+      </trans-unit>
+      <trans-unit id="16">
+        <source>Goodbye</source>
+        <target>Au revoir</target>
+      </trans-unit>
+      <trans-unit id="17">
+        <source>Where are you from?</source>
+        <target>D'où venez-vous ?</target>
+      </trans-unit>
+      <trans-unit id="18">
+        <source>I am from France</source>
+        <target>Je viens de France</target>
+      </trans-unit>
+      <trans-unit id="19">
+        <source>Do you speak English?</source>
+        <target>Parlez-vous anglais ?</target>
+      </trans-unit>
+      <trans-unit id="20">
+        <source>I do not understand</source>
+        <target>Je ne comprends pas</target>
+      </trans-unit>
+      <trans-unit id="21">
+        <source>Can you repeat that?</source>
+        <target>Pouvez-vous répéter ?</target>
+      </trans-unit>
+      <trans-unit id="22">
+        <source>Speak more slowly please</source>
+        <target>Parlez plus lentement s'il vous plaît</target>
+      </trans-unit>
+      <trans-unit id="23">
+        <source>How much does this cost?</source>
+        <target>Combien ça coûte ?</target>
+      </trans-unit>
+      <trans-unit id="24">
+        <source>Where is the bathroom?</source>
+        <target>Où sont les toilettes ?</target>
+      </trans-unit>
+      <trans-unit id="25">
+        <source>I am hungry</source>
+        <target>J'ai faim</target>
+      </trans-unit>
+      <trans-unit id="26">
+        <source>I am thirsty</source>
+        <target>J'ai soif</target>
+      </trans-unit>
+      <trans-unit id="27">
+        <source>I am tired</source>
+        <target>Je suis fatigué</target>
+      </trans-unit>
+      <trans-unit id="28">
+        <source>The weather is nice today</source>
+        <target>Il fait beau aujourd'hui</target>
+      </trans-unit>
+      <trans-unit id="29">
+        <source>It is raining</source>
+        <target>Il pleut</target>
+      </trans-unit>
+      <trans-unit id="30">
+        <source>It is cold</source>
+        <target>Il fait froid</target>
+      </trans-unit>
+      <trans-unit id="31">
+        <source>It is hot</source>
+        <target>Il fait chaud</target>
+      </trans-unit>
+      <trans-unit id="32">
+        <source>The book is on the table</source>
+        <target>Le livre est sur la table</target>
+      </trans-unit>
+      <trans-unit id="33">
+        <source>The cat is sleeping</source>
+        <target>Le chat dort</target>
+      </trans-unit>
+      <trans-unit id="34">
+        <source>The dog is barking</source>
+        <target>Le chien aboie</target>
+      </trans-unit>
+      <trans-unit id="35">
+        <source>I love you</source>
+        <target>Je t'aime</target>
+      </trans-unit>
+      <trans-unit id="36">
+        <source>I miss you</source>
+        <target>Tu me manques</target>
+      </trans-unit>
+      <trans-unit id="37">
+        <source>Happy birthday</source>
+        <target>Joyeux anniversaire</target>
+      </trans-unit>
+      <trans-unit id="38">
+        <source>Merry Christmas</source>
+        <target>Joyeux Noël</target>
+      </trans-unit>
+      <trans-unit id="39">
+        <source>Happy New Year</source>
+        <target>Bonne année</target>
+      </trans-unit>
+      <trans-unit id="40">
+        <source>Welcome</source>
+        <target>Bienvenue</target>
+      </trans-unit>
+      <trans-unit id="41">
+        <source>Congratulations</source>
+        <target>Félicitations</target>
+      </trans-unit>
+      <trans-unit id="42">
+        <source>Good luck</source>
+        <target>Bonne chance</target>
+      </trans-unit>
+      <trans-unit id="43">
+        <source>Be careful</source>
+        <target>Faites attention</target>
+      </trans-unit>
+      <trans-unit id="44">
+        <source>The meeting is at three o'clock</source>
+        <target>La réunion est à trois heures</target>
+      </trans-unit>
+      <trans-unit id="45">
+        <source>I will be there soon</source>
+        <target>J'arrive bientôt</target>
+      </trans-unit>
+      <trans-unit id="46">
+        <source>Please wait a moment</source>
+        <target>Veuillez patienter un instant</target>
+      </trans-unit>
+      <trans-unit id="47">
+        <source>I need help</source>
+        <target>J'ai besoin d'aide</target>
+      </trans-unit>
+      <trans-unit id="48">
+        <source>Where can I find a taxi?</source>
+        <target>Où puis-je trouver un taxi ?</target>
+      </trans-unit>
+      <trans-unit id="49">
+        <source>The train leaves at five</source>
+        <target>Le train part à cinq heures</target>
+      </trans-unit>
+      <trans-unit id="50">
+        <source>The flight is delayed</source>
+        <target>Le vol est retardé</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

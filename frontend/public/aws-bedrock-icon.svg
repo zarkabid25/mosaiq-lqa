@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80" fill="none">
+  <defs>
+    <linearGradient id="bedrockBg" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1A1F71"/>
+      <stop offset="1" stop-color="#055F4E"/>
+    </linearGradient>
+  </defs>
+  <rect width="80" height="80" fill="url(#bedrockBg)"/>
+  <g stroke="#4DFFD2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 26 L40 33 L52 26" fill="none"/>
+    <path d="M28 54 L40 47 L52 54" fill="none"/>
+    <path d="M22 40 L34 40 M46 40 L58 40" fill="none"/>
+    <path d="M40 33 L40 47" fill="none"/>
+  </g>
+  <g fill="#4DFFD2">
+    <circle cx="40" cy="40" r="6"/>
+    <circle cx="22" cy="40" r="4.5"/>
+    <circle cx="58" cy="40" r="4.5"/>
+    <circle cx="28" cy="26" r="4.5"/>
+    <circle cx="52" cy="26" r="4.5"/>
+    <circle cx="28" cy="54" r="4.5"/>
+    <circle cx="52" cy="54" r="4.5"/>
+  </g>
+</svg>

@@ -1,0 +1,52 @@
+services:
+  web:
+    env_file:
+      - ./backend/.env
+    environment:
+      - DATABASE_URL=postgres://jhon:ahmed@db:5432/mosaiq
+      - CACHE_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - REDIS_HOST=redis
+    volumes:
+      - ./ext_volume/static_volume:/app/static
+      - ./ext_volume/media_volume:/app/media
+    command: >
+      sh -c "
+        set -e &&
+        echo 'Running migrations...' &&
+        TRIES=10 &&
+        until python3 manage.py migrate --noinput || [ $$TRIES -le 1 ]; do
+          TRIES=$$((TRIES-1));
+          echo 'DB not ready, retrying in 3s...';
+          sleep 3;
+        done &&
+        echo 'Collecting static files...' &&
+        python3 manage.py collectstatic --noinput &&
+        echo 'Importing languages...' &&
+        python3 manage.py import_languages &&
+        echo 'Loading prompts...' &&
+        python3 manage.py load_lqa_prompts &&
+        echo 'Starting Gunicorn...' &&
+        exec gunicorn config.wsgi:application --bind 0.0.0.0:8010 --timeout 600 --workers 3 --worker-class gthread --threads 3
+      "
+
+  celery:
+    env_file:
+      - ./backend/.env
+    environment:
+      - DATABASE_URL=postgres://jhon:ahmed@db:5432/mosaiq
+      - CACHE_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - REDIS_HOST=redis
+    volumes:
+      - ./ext_volume/static_volume:/app/static
+      - ./ext_volume/media_volume:/app/media
+    command: >
+      sh -c "celery -A config.celery worker --pool=threads --concurrency=4 -Q ai,default --loglevel=info"
+
+  frontend:
+    build:
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8010
+    environment:
+      - NEXT_PUBLIC_API_BASE_URL=http://localhost:8010

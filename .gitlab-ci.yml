@@ -1,0 +1,150 @@
+variables:
+  DEPLOY_TO:
+    value: "" # default value
+    description: "Use TEST or PROD"
+  BUILD_FRONTEND_VENDOR:
+    value: "no" # default value
+    description: "Use yes to rebuild the docker images or not to just redeploy"
+  BUILD_FRONTEND:
+    value: "no" # default value
+    description: "Use yes to rebuild the docker images or not to just redeploy"
+  BUILD_BACKEND:
+    value: "no" # default value
+    description: "Use yes to rebuild the docker images or not to just redeploy"
+  DEPLOY_PROJECT:
+    value: "no" # default value
+    description: "Use yes to deploy in target server"
+  TARGET_IMAGE_FRONTEND: "gitlab.argostranslations.com:5050/argos-applications/contractors/aurix/mosaiq-lqa/frontend:${TAG_IMAGE}"
+  TARGET_IMAGE_FRONTEND_VENDOR: "gitlab.argostranslations.com:5050/argos-applications/contractors/aurix/mosaiq-lqa/frontend-vendor:${TAG_IMAGE}"
+  TARGET_IMAGE_BACKEND: "gitlab.argostranslations.com:5050/argos-applications/contractors/aurix/mosaiq-lqa/backend:${TAG_IMAGE}"
+
+  TEST_BUILDARGS: "NEXT_PUBLIC_API_BASE_URL=https://mosaiq-lqa-test-api.argostranslations.com" 
+  TEST_BUILDARGS_VENDOR: "NEXT_PUBLIC_API_BASE_URL=https://mosaiq-lqa-test-api.argostranslations.com"
+  PROD_BUILDARGS: "NEXT_PUBLIC_API_BASE_URL=https://mosaiq-lqa-api.argosmultilingual.com"
+  PROD_BUILDARGS_VENDOR: "NEXT_PUBLIC_API_BASE_URL=https://mosaiq-lqa-api.argosmultilingual.com"
+
+  STACK_NAME: "mosaiq-lqa"
+  TEST_STACK_PATH: "DockerSwarm/test/mosaiq-lqa.yml"
+  PROD_STACK_PATH: "DockerSwarm/prod/mosaiq-lqa.yml"
+
+  SWARM_TEST_MANAGER: "krk-sw-mgr01-t.argostranslations.com"
+  SWARM_PROD_MANAGER: "krk-sw-mgr01-p.argostranslations.com"
+
+  TEST_SECRETS_PATH: "DockerSwarm/test/"
+  PROD_SECRETS_PATH: "DockerSwarm/prod/"
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web" && $DEPLOY_TO == "TEST"
+      variables:
+        TAG_IMAGE: "test"
+        SWARM_MANAGER: $SWARM_TEST_MANAGER
+        STACK_PATH: $TEST_STACK_PATH
+        SECRETS_PATH: $TEST_SECRETS_PATH
+        CELERY_ENV_SECRET: $TEST_CELERY_ENV_SECRET
+        DB_ENV_SECRET: $TEST_DB_ENV_SECRET
+        PGADMIN_ENV_SECRET: $TEST_PGADMIN_ENV_SECRET
+        WEB_ENV_SECRET: $TEST_WEB_ENV_SECRET
+        BUILDARGS: $TEST_BUILDARGS
+        BUILDARGS_VENDOR: $TEST_BUILDARGS_VENDOR
+    - if: $CI_PIPELINE_SOURCE == "web" && $DEPLOY_TO == "PROD"
+      variables:
+        TAG_IMAGE: "prod"
+        SWARM_MANAGER: $SWARM_PROD_MANAGER
+        STACK_PATH: $PROD_STACK_PATH
+        SECRETS_PATH: $PROD_SECRETS_PATH
+        CELERY_ENV_SECRET: $PROD_CELERY_ENV_SECRET
+        DB_ENV_SECRET: $PROD_DB_ENV_SECRET
+        PGADMIN_ENV_SECRET: $PROD_PGADMIN_ENV_SECRET
+        WEB_ENV_SECRET: $PROD_WEB_ENV_SECRET
+        BUILDARGS: $PROD_BUILDARGS
+        BUILDARGS_VENDOR: $PROD_BUILDARGS_VENDOR
+
+stages:
+  - build
+  - deploy
+
+build_frontend:
+  stage: build
+  rules:
+    - if: $CI_COMMIT_MESSAGE =~ /\[BUILD_FRONTEND\]/i
+    - if: $CI_PIPELINE_SOURCE == "web" && $BUILD_FRONTEND == "yes"
+  tags:
+    - docker
+  script:
+    - echo "Building Docker Image $TARGET_IMAGE_FRONTEND"
+    - cd ${CI_PROJECT_DIR}/frontend
+    - docker build --no-cache --build-arg "$BUILDARGS" -t $TARGET_IMAGE_FRONTEND .
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker push $TARGET_IMAGE_FRONTEND
+    - docker image rm $TARGET_IMAGE_FRONTEND
+
+build_frontend_vendor:
+  stage: build
+  rules:
+    - if: $CI_COMMIT_MESSAGE =~ /\[BUILD_FRONTEND_VENDOR\]/i
+    - if: $CI_PIPELINE_SOURCE == "web" && $BUILD_FRONTEND_VENDOR == "yes"
+  tags:
+    - docker
+  script:
+    - echo "Building Docker Image $TARGET_IMAGE_FRONTEND_VENDOR"
+    - cd ${CI_PROJECT_DIR}/moisaq-vendor
+    - docker build --no-cache --build-arg "$BUILDARGS_VENDOR" -t $TARGET_IMAGE_FRONTEND_VENDOR .
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker push $TARGET_IMAGE_FRONTEND_VENDOR
+    - docker image rm $TARGET_IMAGE_FRONTEND_VENDOR
+
+build_backend:
+  stage: build
+  rules:
+    - if: $CI_COMMIT_MESSAGE =~ /\[BUILD_BACKEND\]/i
+    - if: $CI_PIPELINE_SOURCE == "web" && $BUILD_BACKEND == "yes"
+  tags:
+    - docker
+  script:
+    - echo "Building Docker Image $TARGET_IMAGE_BACKEND"
+    - cd ${CI_PROJECT_DIR}/backend
+    - docker build --no-cache -t $TARGET_IMAGE_BACKEND .
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker push $TARGET_IMAGE_BACKEND
+    - docker image rm $TARGET_IMAGE_BACKEND
+
+deploy:
+  stage: deploy
+  tags:
+    - docker
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_MESSAGE =~ /\[DEPLOY\]/i
+    - if: $CI_PIPELINE_SOURCE == "web" && $DEPLOY_PROJECT == "yes"
+  before_script:
+    - mkdir -p ~/.ssh && echo $CICDADM_PKEY | base64 -d > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh -o StrictHostKeyChecking=no cicdadm@$SWARM_MANAGER "docker node ls"  # smoke-check
+    - docker context create swarm --docker "host=ssh://cicdadm@$SWARM_MANAGER" || true
+    # SECRESTS HANDLING
+    - echo "$CELERY_ENV_SECRET" | base64 -d > "$SECRETS_PATH/celery.env"
+    # - echo "$DB_ENV_SECRET" | base64 -d > "$SECRETS_PATH/db.env"
+    - echo "$PGADMIN_ENV_SECRET" | base64 -d > "$SECRETS_PATH/pgadmin.env"
+    - echo "$WEB_ENV_SECRET" | base64 -d > "$SECRETS_PATH/web.env"
+    # BINDING HANDLING
+    - |
+      scp -o StrictHostKeyChecking=no DockerSwarm/bindings_folders.sh cicdadm@$SWARM_MANAGER:/tmp/bindings_folders.sh
+      ssh -o StrictHostKeyChecking=no cicdadm@$SWARM_MANAGER '
+        set -euo pipefail
+        sudo bash /tmp/bindings_folders.sh'
+
+  script:
+    - docker --context swarm stack rm "$STACK_NAME" || true
+    # Wait for all services from this stack to stop (stack removal is async)
+    - |
+      until [ -z "$(docker --context swarm service ls -q --filter label=com.docker.stack.namespace=$STACK_NAME)" ]; do
+        echo "Waiting for $STACK_NAME services to stop..."; sleep 5;
+      done
+    # Wait for all networks owned by this stack to be fully removed
+    - |
+      until [ -z "$(docker --context swarm network ls -q --filter label=com.docker.stack.namespace=$STACK_NAME)" ]; do
+        echo "Waiting for $STACK_NAME networks to be removed..."; sleep 5;
+      done
+    # Login and deploy
+    - echo "$InternalGroupRegistryAT" | docker --context swarm login -u "InternalGroupRegistryAT" --password-stdin "$CI_REGISTRY"
+    - docker --context swarm stack deploy -c "$STACK_PATH" "$STACK_NAME" --prune --with-registry-auth

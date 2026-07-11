@@ -1,0 +1,278 @@
+version: '3.9'
+
+services:
+  web:
+    build: .
+    container_name: django_web
+    command: ["/app/entrypoint.sh"]  # Ensure entrypoint.sh handles env and install
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app
+      
+      # Django Configuration
+      - SECRET_KEY=django-insecure-r9!x9)*eokqy34n6eg75-&=_ys=sv_r5g@n4c0&9906w!9l8yo
+      - DEBUG=False
+      - ALLOWED_HOSTS=localhost,127.0.0.1,*
+      
+      # Database Configuration
+      - DB_NAME=mosaiq
+      - DB_USER=jhon
+      - DB_PASSWORD=ahmed
+      - DB_HOST=127.0.0.1
+      - DB_PORT=5432
+      
+      # Test Database
+      - TEST_DB_NAME=test_mydatabase
+      
+      # Database Performance Settings
+      - DATABASE_CONNECTION_POOLING=True
+      - DB_CONN_MAX_AGE=600
+      
+      # Django Database Options
+      - ATOMIC_REQUESTS=False
+      - AUTOCOMMIT=True
+      
+      # Redis Configuration
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - REDIS_PASSWORD=
+      - REDIS_URL=redis://redis:6379/0
+      
+      # Redis Connection Settings
+      - REDIS_MAX_CONNECTIONS=20
+      - REDIS_SOCKET_TIMEOUT=5
+      - REDIS_CONNECT_TIMEOUT=5
+      - REDIS_SESSION_MAX_CONNECTIONS=10
+      
+      # Cache Configuration
+      - CACHE_TIMEOUT=300
+      - SESSION_CACHE_TIMEOUT=86400
+      - CACHE_KEY_PREFIX=webapp
+      
+      # Cache Timeouts
+      - CACHE_SHORT_TIMEOUT=60
+      - CACHE_MEDIUM_TIMEOUT=300
+      - CACHE_LONG_TIMEOUT=3600
+      - CACHE_VERY_LONG_TIMEOUT=86400
+      
+      # Session Configuration
+      - SESSION_COOKIE_AGE=86400
+      - SESSION_COOKIE_SECURE=False
+      - SESSION_SAVE_EVERY_REQUEST=False
+      
+      # Health Check Configuration
+      - HEALTH_CHECK_DISK_USAGE_MAX=90
+      - HEALTH_CHECK_MEMORY_MIN=100
+      - HEALTH_CHECK_DB_TIMEOUT=5
+      - HEALTH_CHECK_CACHE_TIMEOUT=3
+      
+      # Celery Configuration
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      
+      # JWT Configuration
+      - ACCESS_TOKEN_LIFETIME=24000
+      - REFRESH_TOKEN_LIFETIME=24000
+      - SLIDING_TOKEN_LIFETIME=24000
+      - ROTATE_REFRESH_TOKENS=True
+      - BLACKLIST_AFTER_ROTATION=True
+      
+      # AI API Keys
+      - GEMINI_API_KEY=your-gemini-api-key-here
+      - OPENAI_API_KEY=your-openai-api-key-here
+      - ANTHROPIC_API_KEY=your-anthropic-api-key-here
+      
+      # Frontend URL
+      - FRONTEND_URL=http://localhost:3002
+    volumes:
+      - .:/app
+      - static_volume:/app/static
+      - media_volume:/app/media
+      - ./ext_volume/ai_providers:/app/apps/ai_providers/migrations
+      - ./ext_volume/auth:/app/apps/auth/migrations
+      - ./ext_volume/authentication:/app/apps/authentication/migrations
+      - ./ext_volume/clients:/app/apps/clients/migrations
+      - ./ext_volume/common:/app/apps/common/migrations
+      - ./ext_volume/documents:/app/apps/documents/migrations
+      - ./ext_volume/jobs:/app/apps/jobs/migrations
+      - ./ext_volume/languages:/app/apps/languages/migrations
+      - ./ext_volume/lqa:/app/apps/lqa/migrations
+      - ./ext_volume/projects:/app/apps/projects/migrations
+      - ./ext_volume/style_guide:/app/apps/style_guide/migrations
+      - ./ext_volume/term_base:/app/apps/term_base/migrations
+      - ./ext_volume/users:/app/apps/users/migrations
+      - ./ext_volume/vendors:/app/apps/vendors/migrations
+
+
+    ports:
+      - "8010:8010"
+    depends_on:
+      - db
+      - redis
+
+  nginx:
+    image: nginx:latest
+    container_name: django_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - static_volume:/app/static
+      - media_volume:/app/media
+      - ./nginx/conf.d/:/etc/nginx/conf.d/
+    depends_on:
+      - web
+
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_DB: mosaiq
+      POSTGRES_USER: jhon
+      POSTGRES_PASSWORD: ahmed
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+    - "5432:5432"
+
+  celery:
+    build: .
+    container_name: django_celery
+    command: ["celery", "-A", "webapp", "worker", "--loglevel=info"]
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app
+      
+      # Django Configuration
+      - SECRET_KEY=django-insecure-r9!x9)*eokqy34n6eg75-&=_ys=sv_r5g@n4c0&9906w!9l8yo
+      - DEBUG=True
+      - ALLOWED_HOSTS=localhost,127.0.0.1,*
+      
+      # Database Configuration
+      - DB_NAME=mosaiq
+      - DB_USER=jhon
+      - DB_PASSWORD=ahmed
+      - DB_HOST=127.0.0.1
+      - DB_PORT=5432
+      
+      # Test Database
+      - TEST_DB_NAME=test_mydatabase
+      
+      # Database Performance Settings
+      - DATABASE_CONNECTION_POOLING=True
+      - DB_CONN_MAX_AGE=600
+      
+      # Django Database Options
+      - ATOMIC_REQUESTS=False
+      - AUTOCOMMIT=True
+      
+      # Redis Configuration
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - REDIS_PASSWORD=
+      - REDIS_URL=redis://redis:6379/0
+      
+      # Redis Connection Settings
+      - REDIS_MAX_CONNECTIONS=20
+      - REDIS_SOCKET_TIMEOUT=5
+      - REDIS_CONNECT_TIMEOUT=5
+      - REDIS_SESSION_MAX_CONNECTIONS=10
+      
+      # Cache Configuration
+      - CACHE_TIMEOUT=300
+      - SESSION_CACHE_TIMEOUT=86400
+      - CACHE_KEY_PREFIX=webapp
+      
+      # Cache Timeouts
+      - CACHE_SHORT_TIMEOUT=60
+      - CACHE_MEDIUM_TIMEOUT=300
+      - CACHE_LONG_TIMEOUT=3600
+      - CACHE_VERY_LONG_TIMEOUT=86400
+      
+      # Session Configuration
+      - SESSION_COOKIE_AGE=86400
+      - SESSION_COOKIE_SECURE=False
+      - SESSION_SAVE_EVERY_REQUEST=False
+      
+      # Health Check Configuration
+      - HEALTH_CHECK_DISK_USAGE_MAX=90
+      - HEALTH_CHECK_MEMORY_MIN=100
+      - HEALTH_CHECK_DB_TIMEOUT=5
+      - HEALTH_CHECK_CACHE_TIMEOUT=3
+      
+      # Celery Configuration
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      
+      # JWT Configuration
+      - ACCESS_TOKEN_LIFETIME=24000
+      - REFRESH_TOKEN_LIFETIME=24000
+      - SLIDING_TOKEN_LIFETIME=24000
+      - ROTATE_REFRESH_TOKENS=True
+      - BLACKLIST_AFTER_ROTATION=True
+      
+      # AI API Keys
+      - GEMINI_API_KEY=your-gemini-api-key-here
+      - OPENAI_API_KEY=your-openai-api-key-here
+      - ANTHROPIC_API_KEY=your-anthropic-api-key-here
+      
+      # Frontend URL
+      - FRONTEND_URL=http://localhost:3002
+    volumes:
+      - .:/app
+      - static_volume:/app/static
+      - media_volume:/app/media
+      - ./ext_volume/ai_providers:/app/apps/ai_providers/migrations
+      - ./ext_volume/auth:/app/apps/auth/migrations
+      - ./ext_volume/authentication:/app/apps/authentication/migrations
+      - ./ext_volume/clients:/app/apps/clients/migrations
+      - ./ext_volume/common:/app/apps/common/migrations
+      - ./ext_volume/documents:/app/apps/documents/migrations
+      - ./ext_volume/jobs:/app/apps/jobs/migrations
+      - ./ext_volume/languages:/app/apps/languages/migrations
+      - ./ext_volume/lqa:/app/apps/lqa/migrations
+      - ./ext_volume/projects:/app/apps/projects/migrations
+      - ./ext_volume/style_guide:/app/apps/style_guide/migrations
+      - ./ext_volume/term_base:/app/apps/term_base/migrations
+      - ./ext_volume/users:/app/apps/users/migrations
+      - ./ext_volume/vendors:/app/apps/vendors/migrations
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7
+    container_name: redis_server
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  # LocalStack — local S3 used by apps.s3_ingest. Behind a profile so it
+  # only spins up when explicitly requested:  docker-compose --profile s3 up
+  # When running with this profile, set AWS_S3_ENDPOINT_URL=http://localstack:4566
+  # and S3_INGEST_ENABLED=True in the web/celery env (use .env.local; do
+  # NOT commit those values to docker-compose.yml).
+  localstack:
+    image: localstack/localstack:3
+    container_name: localstack
+    profiles: ["s3"]
+    ports:
+      - "4566:4566"
+    environment:
+      SERVICES: s3
+      DEFAULT_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+    volumes:
+      - ./scripts/localstack-seed.sh:/etc/localstack/init/ready.d/seed.sh
+      # Fixtures are mounted alongside the seed script so the script can
+      # awslocal s3 cp them into the test bucket on first boot.
+      - ./scripts/fixtures:/etc/localstack/init/ready.d/fixtures
+
+volumes:
+  postgres_data:
+  static_volume:
+  media_volume:
+  redis_data:

@@ -1,0 +1,272 @@
+version: "3.8"
+
+networks:
+  traefik-test_proxy:
+    external: true
+
+secrets:
+  # One .env-style secret per service (KEY=VALUE lines, LF endings)
+  web_env:
+    file: ./web.env
+  celery_env:
+    file: ./celery.env
+
+services:
+  web:
+    image: gitlab.argostranslations.com:5050/argos-applications/contractors/aurix/mosaiq-lqa/backend:test
+    entrypoint: ["/app/entrypoint.sh"]
+    secrets:
+      - web_env
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app
+
+      # Django Configuration
+      # - SECRET_KEY=Value injected from secret
+      - DEBUG=False
+      - ALLOWED_HOSTS=localhost,127.0.0.1,*
+
+      # Database Configuration
+      - DB_NAME=mosaiq
+      # - DATABASE_URL=postgres://jhon:xxxxxxx@krk-sw-proxyVIP-t.argostranslations.com:5432/mosaiq from secret
+      # - DB_USER=Value injected from secret
+      # - DB_PASSWORD=Value injected from secret
+      - DB_HOST=krk-sw-proxyVIP-t.argostranslations.com
+      - DB_PORT=5432
+
+      # Application Admin User
+      # - APP_SUPERUSER=Value injected from secret
+      # - APP_SUPERPASSWORD=Value injected from secret
+
+      # Test Database
+      - TEST_DB_NAME=test_mydatabase
+
+      # Database Performance Settings
+      - DATABASE_CONNECTION_POOLING=True
+      - DB_CONN_MAX_AGE=600
+
+      # Django Database Options
+      - ATOMIC_REQUESTS=False
+      - AUTOCOMMIT=True
+
+      # Redis Configuration
+      - CACHE_URL=redis://redis:6379/0
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - REDIS_PASSWORD=
+      - REDIS_URL=redis://redis:6379/0
+
+      # Redis Connection Settings
+      - REDIS_MAX_CONNECTIONS=20
+      - REDIS_SOCKET_TIMEOUT=5
+      - REDIS_CONNECT_TIMEOUT=5
+      - REDIS_SESSION_MAX_CONNECTIONS=10
+
+      # Cache Configuration
+      - CACHE_TIMEOUT=300
+      - SESSION_CACHE_TIMEOUT=86400
+      - CACHE_KEY_PREFIX=config
+
+      # Cache Timeouts
+      - CACHE_SHORT_TIMEOUT=60
+      - CACHE_MEDIUM_TIMEOUT=300
+      - CACHE_LONG_TIMEOUT=3600
+      - CACHE_VERY_LONG_TIMEOUT=86400
+
+      # Session Configuration
+      - SESSION_COOKIE_AGE=86400
+      - SESSION_COOKIE_SECURE=False
+      - SESSION_SAVE_EVERY_REQUEST=False
+
+      # Health Check Configuration
+      - HEALTH_CHECK_DISK_USAGE_MAX=90
+      - HEALTH_CHECK_MEMORY_MIN=100
+      - HEALTH_CHECK_DB_TIMEOUT=5
+      - HEALTH_CHECK_CACHE_TIMEOUT=3
+
+      # Celery Configuration
+      - CELERY_BROKER_URL=redis://redis:6379/0
+
+      # JWT Configuration
+      - ACCESS_TOKEN_LIFETIME=24000
+      - REFRESH_TOKEN_LIFETIME=24000
+      - SLIDING_TOKEN_LIFETIME=24000
+      - ROTATE_REFRESH_TOKENS=True
+      - BLACKLIST_AFTER_ROTATION=True
+
+      # AI API Keys
+      # - GEMINI_API_KEY=Value injected from secret
+      # - OPENAI_API_KEY=Value injected from secret
+      # - ANTHROPIC_API_KEY=Value injected from secret
+
+      # Frontend URL
+      - FRONTEND_URL=https://mosaiq-lqa-test.argostranslations.com/
+
+      # Azure AD Configuration
+      # - AZURE_AD_TENANT_ID=Value injected from secret
+      # - AZURE_AD_CLIENT_ID=Value injected from secret
+      # - AZURE_AD_CLIENT_SECRET=Value injected from secret
+      # - AZURE_AD_REDIRECT_URI=Value injected from secret
+
+      - ALLOWED_DOMAINS=argosmultilingual.com
+      # - ENCRYPTION_KEY=Value injected from secret
+
+
+    networks:
+      - traefik-test_proxy
+      - default
+    deploy:
+      replicas: 1
+      # restart_policy:
+      #   condition: on-failure
+      placement:
+        constraints:
+          - node.labels.worker == true
+      labels:
+        - traefik.enable=true
+        - traefik.docker.network=traefik-test_proxy
+        - traefik.http.routers.mosaiqapi.rule=Host(`mosaiq-lqa-test-api.argostranslations.com`)
+        - traefik.http.routers.mosaiqapi.entrypoints=websecure
+        - traefik.http.routers.mosaiqapi.tls=true
+        - traefik.http.services.mosaiqapi.loadbalancer.server.port=8010
+
+  celery:
+    image: gitlab.argostranslations.com:5050/argos-applications/contractors/aurix/mosaiq-lqa/backend:test
+    # command: ["celery", "-A", "webapp", "worker", "--loglevel=info"]
+    entrypoint: ["/app/entrypoint-celery.sh"]
+    secrets:
+      - celery_env
+
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app
+      # Django Configuration
+      # - SECRET_KEY=Value injected from secret
+      - DEBUG=True
+      - ALLOWED_HOSTS=localhost,127.0.0.1,*
+      # Database Configuration
+      - DB_NAME=mosaiq
+      # - DB_USER=Value injected from secret
+      # - DB_PASSWORD=Value injected from secret
+      - DB_HOST=krk-sw-proxyVIP-t.argostranslations.com
+      - DB_PORT=5432
+      # Test Database
+      - TEST_DB_NAME=test_mydatabase
+      # Database Performance Settings
+      - DATABASE_CONNECTION_POOLING=True
+      - DB_CONN_MAX_AGE=600
+      # Django Database Options
+      - ATOMIC_REQUESTS=False
+      - AUTOCOMMIT=True
+      # Redis Configuration
+      - CACHE_URL=redis://redis:6379/0
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - REDIS_PASSWORD=
+      - REDIS_URL=redis://redis:6379/0
+      # Redis Connection Settings
+      - REDIS_MAX_CONNECTIONS=20
+      - REDIS_SOCKET_TIMEOUT=5
+      - REDIS_CONNECT_TIMEOUT=5
+      - REDIS_SESSION_MAX_CONNECTIONS=10
+      # Cache Configuration
+      - CACHE_TIMEOUT=300
+      - SESSION_CACHE_TIMEOUT=86400
+      - CACHE_KEY_PREFIX=config
+      # Cache Timeouts
+      - CACHE_SHORT_TIMEOUT=60
+      - CACHE_MEDIUM_TIMEOUT=300
+      - CACHE_LONG_TIMEOUT=3600
+      - CACHE_VERY_LONG_TIMEOUT=86400
+      # Session Configuration
+      - SESSION_COOKIE_AGE=86400
+      - SESSION_COOKIE_SECURE=False
+      - SESSION_SAVE_EVERY_REQUEST=False
+      # Health Check Configuration
+      - HEALTH_CHECK_DISK_USAGE_MAX=90
+      - HEALTH_CHECK_MEMORY_MIN=100
+      - HEALTH_CHECK_DB_TIMEOUT=5
+      - HEALTH_CHECK_CACHE_TIMEOUT=3
+      # Celery Configuration
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      # JWT Configuration
+      - ACCESS_TOKEN_LIFETIME=24000
+      - REFRESH_TOKEN_LIFETIME=24000
+      - SLIDING_TOKEN_LIFETIME=24000
+      - ROTATE_REFRESH_TOKENS=True
+      - BLACKLIST_AFTER_ROTATION=True
+
+      # - ENCRYPTION_KEY=Value injected from secret
+
+      # AI API Keys
+      # - GEMINI_API_KEY=Value injected from secret
+      # - OPENAI_API_KEY=Value injected from secret
+      # - ANTHROPIC_API_KEY=Value injected from secret
+      # Frontend URL
+      - FRONTEND_URL=https://mosaiq-lqa-test.argostranslations.com/
+    volumes:
+      - /argos_apps/shared_data/mosaiq-lqa/static_volume:/app/static
+      - /argos_apps/shared_data/mosaiq-lqa/media_volume:/app/media
+      - /argos_apps/shared_data/mosaiq-lqa/ai_providers:/app/apps/ai_providers/migrations
+      - /argos_apps/shared_data/mosaiq-lqa/auth:/app/apps/auth/migrations
+      - /argos_apps/shared_data/mosaiq-lqa/authentication:/app/apps/authentication/migrations
+      - /argos_apps/shared_data/mosaiq-lqa/clients:/app/apps/clients/migrations
+      - /argos_apps/shared_data/mosaiq-lqa/common:/app/apps/common/migrations
+      - /argos_apps/shared_data/mosaiq-lqa/documents:/app/apps/documents/migrations
+      - /argos_apps/shared_data/mosaiq-lqa/jobs:/app/apps/jobs/migrations
+      - /argos_apps/shared_data/mosaiq-lqa/languages:/app/apps/languages/migrations
+      - /argos_apps/shared_data/mosaiq-lqa/lqa:/app/apps/lqa/migrations
+      - /argos_apps/shared_data/mosaiq-lqa/projects:/app/apps/projects/migrations
+      - /argos_apps/shared_data/mosaiq-lqa/style_guide:/app/apps/style_guide/migrations
+      - /argos_apps/shared_data/mosaiq-lqa/term_base:/app/apps/term_base/migrations
+      - /argos_apps/shared_data/mosaiq-lqa/users:/app/apps/users/migrations
+      - /argos_apps/shared_data/mosaiq-lqa/vendors:/app/apps/vendors/migrations
+    depends_on:
+      - redis
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      placement:
+        constraints:
+          - node.labels.worker == true
+    networks:
+      - default
+
+  frontend:
+    image: gitlab.argostranslations.com:5050/argos-applications/contractors/aurix/mosaiq-lqa/frontend:test
+    environment:
+      - NEXT_PUBLIC_API_BASE_URL=https://mosaiq-lqa-test-api.argostranslations.com
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - traefik-test_proxy
+      - default
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      placement:
+        constraints:
+          - node.labels.worker == true
+      labels:
+        - traefik.enable=true
+        - traefik.docker.network=traefik-test_proxy
+        - traefik.http.routers.mosaiqfrontend.rule=Host(`mosaiq-lqa-test.argostranslations.com`)
+        - traefik.http.routers.mosaiqfrontend.entrypoints=websecure
+        - traefik.http.routers.mosaiqfrontend.tls=true
+        - traefik.http.services.mosaiqfrontend.loadbalancer.server.port=3000
+
+  redis:
+    image: redis:7
+    volumes:
+      - /argos_apps/shared_data/mosaiq-lqa/redis_data:/data
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      placement:
+        constraints:
+          - node.labels.db == true

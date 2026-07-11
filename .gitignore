@@ -1,0 +1,42 @@
+ext_volume
+moisaq-vendor/.next/
+/backend/.venv
+Virtaulenv/
+backend/.venv
+ext_volumemoisaq-vendor/.next/
+documents/
+Virtualenv/
+venv/
+.venv/
+.env.production
+.env.example
+*.dump
+__pycache__/
+*.log
+backend/logs/
+Dashboard_Metrics_Explanation.txt
+backend/pricing_doc.md
+.claude/
+.mcp.json
+
+# Redis snapshot (written when redis-server runs locally)
+dump.rdb
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+
+# Local env / secrets (never commit real env files)
+.env
+.env*.local
+
+# ContentQuo — working requirement docs, design docs, test reports, source
+# artifacts. Kept local (not committed), like `documents/`.
+# Leading slash anchors to the REPO ROOT — without it, core.ignorecase=true
+# (macOS) makes `ContentQuo/` match the lowercase `backend/apps/contentquo/`
+# APP and ignore real code. Keep these anchored.
+/ContentQuo/
+/ContentQuo.zip
+/M-LQA ContentQuo SeqDiagram.png

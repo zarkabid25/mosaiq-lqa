@@ -1,0 +1,6 @@
+Here is the batch to review.
+
+Payload:
+$payload
+
+Reply with JSON only, following your system instructions. Do not include any extra text.

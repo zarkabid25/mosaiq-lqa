@@ -1,0 +1,266 @@
+services:
+  web:
+    build: ./backend
+    container_name: django_web
+    command: ["/app/entrypoint.sh"]  # Ensure entrypoint.sh handles env and install
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app
+      
+      # Django Configuration
+      - SECRET_KEY=django-insecure-r9!x9)*eokqy34n6eg75-&=_ys=sv_r5g@n4c0&9906w!9l8yo
+      - DEBUG=False
+      - ALLOWED_HOSTS=localhost,127.0.0.1,*
+      
+      # Database Configuration
+      - DB_NAME=mosaiq
+      - DB_USER=jhon
+      - DB_PASSWORD=ahmed
+      - DB_HOST=db
+      - DB_PORT=5432
+
+      # Application Admin User
+      - APP_SUPERUSER=admin@gmail.com
+      - APP_SUPERPASSWORD=admin
+      
+      # Test Database
+      - TEST_DB_NAME=test_mydatabase
+      
+      # Database Performance Settings
+      - DATABASE_CONNECTION_POOLING=True
+      - DB_CONN_MAX_AGE=600
+      
+      # Django Database Options
+      - ATOMIC_REQUESTS=False
+      - AUTOCOMMIT=True
+      
+      # Redis Configuration
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - REDIS_PASSWORD=
+      - REDIS_URL=redis://redis:6379/0
+      
+      # Redis Connection Settings
+      - REDIS_MAX_CONNECTIONS=20
+      - REDIS_SOCKET_TIMEOUT=5
+      - REDIS_CONNECT_TIMEOUT=5
+      - REDIS_SESSION_MAX_CONNECTIONS=10
+      
+      # Cache Configuration
+      - CACHE_TIMEOUT=300
+      - SESSION_CACHE_TIMEOUT=86400
+      - CACHE_KEY_PREFIX=webapp
+      
+      # Cache Timeouts
+      - CACHE_SHORT_TIMEOUT=60
+      - CACHE_MEDIUM_TIMEOUT=300
+      - CACHE_LONG_TIMEOUT=3600
+      - CACHE_VERY_LONG_TIMEOUT=86400
+      
+      # Session Configuration
+      - SESSION_COOKIE_AGE=86400
+      - SESSION_COOKIE_SECURE=False
+      - SESSION_SAVE_EVERY_REQUEST=False
+      
+      # Health Check Configuration
+      - HEALTH_CHECK_DISK_USAGE_MAX=90
+      - HEALTH_CHECK_MEMORY_MIN=100
+      - HEALTH_CHECK_DB_TIMEOUT=5
+      - HEALTH_CHECK_CACHE_TIMEOUT=3
+      
+      # Celery Configuration
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      
+      # JWT Configuration
+      - ACCESS_TOKEN_LIFETIME=24000
+      - REFRESH_TOKEN_LIFETIME=24000
+      - SLIDING_TOKEN_LIFETIME=24000
+      - ROTATE_REFRESH_TOKENS=True
+      - BLACKLIST_AFTER_ROTATION=True
+      
+      # AI API Keys
+      - GEMINI_API_KEY=your-gemini-api-key-here
+      - OPENAI_API_KEY=your-openai-api-key-here
+      - ANTHROPIC_API_KEY=your-anthropic-api-key-here
+      
+      # Frontend URL
+      - FRONTEND_URL=http://krk-devopslab01-test.argostranslations.com:3000/
+    volumes:
+      - ./ext_volume/static_volume:/app/static
+      - ./ext_volume/media_volume:/app/media
+      - ./ext_volume/ai_providers:/app/apps/ai_providers/migrations
+      - ./ext_volume/auth:/app/apps/auth/migrations
+      - ./ext_volume/authentication:/app/apps/authentication/migrations
+      - ./ext_volume/clients:/app/apps/clients/migrations
+      - ./ext_volume/common:/app/apps/common/migrations
+      - ./ext_volume/documents:/app/apps/documents/migrations
+      - ./ext_volume/jobs:/app/apps/jobs/migrations
+      - ./ext_volume/languages:/app/apps/languages/migrations
+      - ./ext_volume/lqa:/app/apps/lqa/migrations
+      - ./ext_volume/projects:/app/apps/projects/migrations
+      - ./ext_volume/style_guide:/app/apps/style_guide/migrations
+      - ./ext_volume/term_base:/app/apps/term_base/migrations
+      - ./ext_volume/users:/app/apps/users/migrations
+      - ./ext_volume/vendors:/app/apps/vendors/migrations
+    ports:
+      - "8010:8010"
+    depends_on:
+      - db
+      - redis
+
+  # nginx:
+  #   image: nginx:latest
+  #   container_name: django_nginx
+  #   restart: unless-stopped
+  #   ports:
+  #     - "80:80"
+  #   volumes:
+  #     - ./ext_volume/static_volume:/app/static
+  #     - ./ext_volume/media_volume:/app/media
+  #     - ./backend/nginx/conf.d/:/etc/nginx/conf.d/
+  #   depends_on:
+  #     - web
+
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_DB: mosaiq
+      POSTGRES_USER: jhon
+      POSTGRES_PASSWORD: ahmed
+    volumes:
+      - ./ext_volume/postgres_data:/var/lib/postgresql/data
+    # ports:
+    # - "5432:5432"
+
+  celery:
+    build: ./backend
+    container_name: django_celery
+    command: ["celery", "-A", "webapp", "worker", "--loglevel=info"]
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app
+      
+      # Django Configuration
+      - SECRET_KEY=django-insecure-r9!x9)*eokqy34n6eg75-&=_ys=sv_r5g@n4c0&9906w!9l8yo
+      - DEBUG=True
+      - ALLOWED_HOSTS=localhost,127.0.0.1,*
+      
+      # Database Configuration
+      - DB_NAME=mosaiq
+      - DB_USER=jhon
+      - DB_PASSWORD=ahmed
+      - DB_HOST=db
+      - DB_PORT=5432
+      
+      # Test Database
+      - TEST_DB_NAME=test_mydatabase
+      
+      # Database Performance Settings
+      - DATABASE_CONNECTION_POOLING=True
+      - DB_CONN_MAX_AGE=600
+      
+      # Django Database Options
+      - ATOMIC_REQUESTS=False
+      - AUTOCOMMIT=True
+      
+      # Redis Configuration
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - REDIS_PASSWORD=
+      - REDIS_URL=redis://redis:6379/0
+      
+      # Redis Connection Settings
+      - REDIS_MAX_CONNECTIONS=20
+      - REDIS_SOCKET_TIMEOUT=5
+      - REDIS_CONNECT_TIMEOUT=5
+      - REDIS_SESSION_MAX_CONNECTIONS=10
+      
+      # Cache Configuration
+      - CACHE_TIMEOUT=300
+      - SESSION_CACHE_TIMEOUT=86400
+      - CACHE_KEY_PREFIX=webapp
+      
+      # Cache Timeouts
+      - CACHE_SHORT_TIMEOUT=60
+      - CACHE_MEDIUM_TIMEOUT=300
+      - CACHE_LONG_TIMEOUT=3600
+      - CACHE_VERY_LONG_TIMEOUT=86400
+      
+      # Session Configuration
+      - SESSION_COOKIE_AGE=86400
+      - SESSION_COOKIE_SECURE=False
+      - SESSION_SAVE_EVERY_REQUEST=False
+      
+      # Health Check Configuration
+      - HEALTH_CHECK_DISK_USAGE_MAX=90
+      - HEALTH_CHECK_MEMORY_MIN=100
+      - HEALTH_CHECK_DB_TIMEOUT=5
+      - HEALTH_CHECK_CACHE_TIMEOUT=3
+      
+      # Celery Configuration
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      
+      # JWT Configuration
+      - ACCESS_TOKEN_LIFETIME=24000
+      - REFRESH_TOKEN_LIFETIME=24000
+      - SLIDING_TOKEN_LIFETIME=24000
+      - ROTATE_REFRESH_TOKENS=True
+      - BLACKLIST_AFTER_ROTATION=True
+      
+      # AI API Keys
+      - GEMINI_API_KEY=your-gemini-api-key-here
+      - OPENAI_API_KEY=your-openai-api-key-here
+      - ANTHROPIC_API_KEY=your-anthropic-api-key-here
+      
+      # Frontend URL
+      - FRONTEND_URL=http://krk-devopslab01-test.argostranslations.com:3000/
+    volumes:
+      - ./ext_volume/static_volume:/app/static
+      - ./ext_volume/media_volume:/app/media
+      - ./ext_volume/ai_providers:/app/apps/ai_providers/migrations
+      - ./ext_volume/auth:/app/apps/auth/migrations
+      - ./ext_volume/authentication:/app/apps/authentication/migrations
+      - ./ext_volume/clients:/app/apps/clients/migrations
+      - ./ext_volume/common:/app/apps/common/migrations
+      - ./ext_volume/documents:/app/apps/documents/migrations
+      - ./ext_volume/jobs:/app/apps/jobs/migrations
+      - ./ext_volume/languages:/app/apps/languages/migrations
+      - ./ext_volume/lqa:/app/apps/lqa/migrations
+      - ./ext_volume/projects:/app/apps/projects/migrations
+      - ./ext_volume/style_guide:/app/apps/style_guide/migrations
+      - ./ext_volume/term_base:/app/apps/term_base/migrations
+      - ./ext_volume/users:/app/apps/users/migrations
+      - ./ext_volume/vendors:/app/apps/vendors/migrations
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7
+    container_name: redis_server
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./ext_volume/redis_data:/data
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://krk-devopslab01-test.argostranslations.com:8010
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_BASE_URL=http://krk-devopslab01-test.argostranslations.com:8010
+      - NODE_ENV=production
+    restart: unless-stopped
+
+volumes:
+  static_volume:
+  media_volume:
+  #redis_data:
